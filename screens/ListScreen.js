@@ -5,12 +5,14 @@ import {
   FlatList,
   Image,
   TouchableOpacity,
+  TextInput,
   StyleSheet,
   ActivityIndicator,
 } from 'react-native';
 
 export default function ListScreen({ navigation }) {
   const [shows, setShows] = useState([]);
+  const [searchQuery, setSearchQuery] = useState('');
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -29,7 +31,11 @@ export default function ListScreen({ navigation }) {
     }
   };
 
-  // FlatList'in her bir satırı nasıl çizeceğini belirleyen fonksiyon
+  // Büyük/küçük harfe duyarsız filtreleme
+  const filteredShows = shows.filter((item) =>
+    item.show.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
   const renderItem = ({ item }) => {
     const show = item.show;
 
@@ -38,7 +44,6 @@ export default function ListScreen({ navigation }) {
         style={styles.card}
         onPress={() => navigation.navigate('Detay', { show })}
       >
-        {/* Görsel varsa Image ile göster, null ise yer tutucu (placeholder) çiz */}
         {show.image && show.image.medium ? (
           <Image source={{ uri: show.image.medium }} style={styles.poster} />
         ) : (
@@ -69,8 +74,17 @@ export default function ListScreen({ navigation }) {
 
   return (
     <View style={styles.container}>
+      {/* Arama Kutusu */}
+      <TextInput
+        style={styles.searchInput}
+        placeholder="Dizi ara..."
+        value={searchQuery}
+        onChangeText={(text) => setSearchQuery(text)}
+        autoCorrect={false}
+      />
+
       <FlatList
-        data={shows}
+        data={filteredShows}
         keyExtractor={(item) => item.show.id.toString()}
         renderItem={renderItem}
         contentContainerStyle={styles.listContent}
@@ -89,6 +103,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  searchInput: {
+    backgroundColor: '#ffffff',
+    margin: 12,
+    marginBottom: 4,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 10,
+    fontSize: 16,
+    borderWidth: 1,
+    borderColor: '#d1d1d6',
+  },
   listContent: {
     padding: 12,
   },
@@ -98,8 +123,8 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     marginBottom: 12,
     padding: 10,
-    elevation: 2, // Android gölge
-    shadowColor: '#000', // iOS gölge
+    elevation: 2,
+    shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.15,
     shadowRadius: 3,
