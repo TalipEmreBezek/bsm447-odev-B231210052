@@ -13,6 +13,7 @@ import {
 export default function ListScreen({ navigation }) {
   const [shows, setShows] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
+  const [isAscending, setIsAscending] = useState(true); // true: A->Z, false: Z->A
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -31,10 +32,16 @@ export default function ListScreen({ navigation }) {
     }
   };
 
-  // Büyük/küçük harfe duyarsız filtreleme
+  // 1. Adım: Büyük/küçük harfe duyarsız arama filtresi
   const filteredShows = shows.filter((item) =>
     item.show.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
+
+  // 2. Adım: Kopya dizi üzerinde A-Z veya Z-A sıralama
+  const sortedShows = [...filteredShows].sort((a, b) => {
+    const comparison = a.show.name.localeCompare(b.show.name);
+    return isAscending ? comparison : -comparison;
+  });
 
   const renderItem = ({ item }) => {
     const show = item.show;
@@ -74,17 +81,28 @@ export default function ListScreen({ navigation }) {
 
   return (
     <View style={styles.container}>
-      {/* Arama Kutusu */}
-      <TextInput
-        style={styles.searchInput}
-        placeholder="Dizi ara..."
-        value={searchQuery}
-        onChangeText={(text) => setSearchQuery(text)}
-        autoCorrect={false}
-      />
+      {/* Üst Kontrol Çubuğu: Arama Kutusu + Sıralama Düğmesi */}
+      <View style={styles.topBar}>
+        <TextInput
+          style={styles.searchInput}
+          placeholder="Dizi ara..."
+          value={searchQuery}
+          onChangeText={(text) => setSearchQuery(text)}
+          autoCorrect={false}
+        />
+
+        <TouchableOpacity
+          style={styles.sortButton}
+          onPress={() => setIsAscending((prev) => !prev)}
+        >
+          <Text style={styles.sortButtonText}>
+            {isAscending ? 'Sıra: A → Z' : 'Sıra: Z → A'}
+          </Text>
+        </TouchableOpacity>
+      </View>
 
       <FlatList
-        data={filteredShows}
+        data={sortedShows}
         keyExtractor={(item) => item.show.id.toString()}
         renderItem={renderItem}
         contentContainerStyle={styles.listContent}
@@ -103,16 +121,36 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  topBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    paddingTop: 12,
+    paddingBottom: 4,
+    gap: 8,
+  },
   searchInput: {
+    flex: 1,
     backgroundColor: '#ffffff',
-    margin: 12,
-    marginBottom: 4,
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: 10,
     fontSize: 16,
     borderWidth: 1,
     borderColor: '#d1d1d6',
+  },
+  sortButton: {
+    backgroundColor: '#007AFF',
+    paddingHorizontal: 12,
+    paddingVertical: 11,
+    borderRadius: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  sortButtonText: {
+    color: '#ffffff',
+    fontWeight: 'bold',
+    fontSize: 14,
   },
   listContent: {
     padding: 12,
