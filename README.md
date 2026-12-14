@@ -8,7 +8,7 @@
 
 ## Bağlantılar
 * **Android APK İndirme Bağlantısı:** [Dizi Kâşifi v1.0.0 APK İndir](https://expo.dev/artifacts/eas/fZ-v4qmIji0GPC50F74wZo7EBtZju8IIS427ESq11Jc.apk)
-* **Ekran Kaydı (Maks. 1 Dakika):** [Uygulama Tanıtım Videosu](https://youtube.com/shorts/EHuW5vzhWIA?feature=share)
+* **Ekran Kaydı :** [Uygulama Tanıtım Videosu](https://youtube.com/shorts/EHuW5vzhWIA?feature=share)
 
 ## Ekran Görüntüleri
 
